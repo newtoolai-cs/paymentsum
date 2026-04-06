@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Payment Summary</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;
+  background:#faf5f5;
+  display:flex;justify-content:center;
+  min-height:100vh;
+  color:#1a1a1a;
+}
+
+.phone{
+  width:100%;max-width:520px;min-height:100vh;
+  background:#faf5f5;
+  position:relative;overflow:hidden;
+}
+
+/* Nav header */
+.nav-header{
+  display:flex;align-items:center;
+  padding:16px 20px 14px;
+  position:relative;
+  border-bottom:1px solid #f0e8e8;
+}
+.back-btn{
+  width:32px;height:32px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:20px;color:#1a1a1a;
+  background:none;border:none;
+}
+.nav-title{
+  flex:1;text-align:center;
+  font-size:16px;font-weight:600;
+  margin-right:32px;
+}
+
+/* Screen containers */
+.screen{
+  display:none;
+  flex-direction:column;
+  height:100%;
+}
+.screen.active{display:flex}
+
+/* ===== SCREEN 1: Payment Summary ===== */
+.summary-section{
+  text-align:center;
+  padding:24px 20px 20px;
+}
+.summary-label{
+  font-size:14px;color:#888;
+  margin-bottom:6px;
+}
+.summary-amount{
+  font-size:36px;font-weight:700;
+  color:#1a1a1a;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-bottom:20px;
+}
+.summary-amount .arrow{
+  font-size:18px;color:#aaa;cursor:pointer;
+}
+
+.view-payment-btn{
+  width:calc(100% - 40px);
+  margin:0 auto 28px;
+  padding:14px;
+  background:#fe2c55;
+  color:#fff;
+  font-size:15px;font-weight:600;
+  border:none;border-radius:8px;
+  cursor:pointer;
+  display:block;
+  transition:opacity .2s;
+}
+.view-payment-btn:active{opacity:.8}
+
+/* Menu items */
+.menu-list{
+  padding:0 20px;
+}
+.menu-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 0;
+  border-bottom:1px solid #f0e8e8;
+  cursor:pointer;
+}
+.menu-item:last-child{border-bottom:none}
+.menu-left{display:flex;align-items:center;gap:12px}
+.menu-icon{
+  width:20px;height:20px;
+  display:flex;align-items:center;justify-content:center;
+  color:#666;font-size:16px;
+}
+.menu-text{font-size:14px;color:#1a1a1a}
+.menu-arrow{color:#ccc;font-size:14px}
+
+/* Promo banner */
+.promo-banner{
+  margin:20px;
+  padding:16px;
+  background:#fff5f5;
+  border-radius:12px;
+  display:flex;gap:12px;
+  align-items:flex-start;
+}
+.promo-icon{
+  width:36px;height:36px;
+  background:#fe2c55;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.promo-icon svg{width:18px;height:18px;fill:#fff}
+.promo-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.promo-desc{font-size:11.5px;color:#888;line-height:1.4}
+.promo-tags{display:flex;gap:8px;margin-top:6px}
+.promo-tag{
+  font-size:10.5px;color:#666;
+  background:#f0e8e8;
+  padding:3px 8px;border-radius:10px;
+}
+
+/* Footer text */
+.footer-text{
+  padding:16px 20px;
+  font-size:10.5px;color:#bbb;
+  text-align:center;
+  line-height:1.5;
+}
+
+/* ===== SCREEN 2: Request Payment ===== */
+.payment-section{padding:0 20px}
+.payment-subtitle{
+  font-size:13px;font-weight:600;color:#1a1a1a;
+  margin-bottom:4px;
+}
+.add-link{
+  position:absolute;right:20px;top:10px;
+  font-size:13px;color:#fe2c55;font-weight:500;
+  cursor:pointer;text-decoration:none;
+}
+
+.bank-row{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 0;
+  border-bottom:1px solid #f0e8e8;
+}
+.bank-icon{font-size:18px;color:#666}
+.bank-info{flex:1}
+.bank-name{font-size:13.5px;font-weight:500}
+.bank-badge{
+  display:inline-block;
+  font-size:10px;font-weight:600;
+  color:#fe2c55;
+  background:#ffe8ed;
+  padding:2px 8px;border-radius:4px;
+  margin-left:8px;
+}
+.bank-currency{
+  font-size:12px;color:#888;
+  margin-left:4px;
+}
+.bank-arrow{color:#ccc;font-size:13px}
+.bank-details{
+  font-size:11.5px;color:#aaa;
+  line-height:1.6;
+  padding:6px 0 14px;
+  border-bottom:1px solid #f0e8e8;
+}
+
+.amount-section{
+  padding:20px 0 8px;
+}
+.amount-label{
+  font-size:15px;font-weight:600;
+  margin-bottom:12px;
+}
+.amount-input-row{
+  display:flex;align-items:center;
+  padding-bottom:10px;
+  border-bottom:2px solid #1a1a1a;
+  margin-bottom:8px;
+}
+.amount-input{
+  flex:1;
+  font-size:32px;font-weight:700;
+  border:none;outline:none;
+  background:transparent;
+  color:#1a1a1a;
+  font-family:inherit;
+}
+.amount-input::placeholder{color:#ddd}
+.currency-symbol{
+  font-size:14px;color:#aaa;
+  display:flex;align-items:center;gap:6px;
+}
+.currency-symbol .clear{
+  width:20px;height:20px;
+  background:#ddd;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:#fff;cursor:pointer;
+}
+
+.amount-sub{
+  display:flex;justify-content:space-between;
+  font-size:12px;color:#aaa;
+  margin-bottom:6px;
+}
+.withdraw-all{
+  font-size:12px;color:#1a1a1a;
+  font-weight:500;cursor:pointer;
+  text-decoration:underline;
+}
+
+/* Breakdown rows on screen 2 */
+.breakdown-row{
+  display:flex;justify-content:space-between;
+  font-size:13px;color:#888;
+  padding:6px 0;
+}
+.breakdown-row .val{color:#1a1a1a;font-weight:500}
+
+.request-btn{
+  width:100%;
+  padding:15px;
+  background:#fe2c55;
+  color:#fff;
+  font-size:15px;font-weight:600;
+  border:none;border-radius:8px;
+  cursor:pointer;
+  margin-top:16px;
+  transition:opacity .2s;
+}
+.request-btn:active{opacity:.8}
+.request-btn:disabled{
+  background:#ffc0cc;
+  cursor:default;
+}
+
+/* ===== SCREEN 3: Confirmation ===== */
+.confirm-section{padding:20px}
+.confirm-row{
+  padding:18px 0;
+  border-bottom:1px solid #f0e8e8;
+}
+.confirm-label{
+  font-size:12px;color:#aaa;
+  margin-bottom:4px;
+}
+.confirm-value{
+  font-size:14px;font-weight:500;
+  color:#1a1a1a;
+}
+.confirm-btn{
+  width:calc(100% - 40px);
+  margin:24px 20px;
+  padding:15px;
+  background:#fe2c55;
+  color:#fff;
+  font-size:15px;font-weight:600;
+  border:none;border-radius:8px;
+  cursor:pointer;
+  transition:opacity .2s;
+}
+.confirm-btn:active{opacity:.8}
+
+/* Numpad */
+.numpad{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:520px;
+  background:#f5f0f0;
+  padding:8px 4px 20px;
+  display:none;
+  border-top:1px solid #e8e0e0;
+}
+.numpad.active{display:block}
+.numpad-row{
+  display:flex;justify-content:center;
+}
+.numpad-key{
+  width:33.33%;
+  padding:14px 0;
+  text-align:center;
+  font-size:22px;font-weight:500;
+  cursor:pointer;
+  border:none;background:transparent;
+  color:#1a1a1a;
+  transition:background .1s;
+  border-radius:8px;
+}
+.numpad-key:active{background:rgba(0,0,0,.06)}
+.numpad-key .sub{
+  display:block;font-size:9px;color:#aaa;
+  font-weight:400;letter-spacing:1px;
+}
+.numpad-ok{
+  font-size:14px;color:#fe2c55;font-weight:600;
+  position:absolute;right:16px;bottom:100%;margin-bottom:8px;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- ===== SCREEN 1: Payment Summary ===== -->
+  <div class="screen active" id="screen1">
+    <div class="nav-header">
+      <button class="back-btn">‹</button>
+      <div class="nav-title">Payment Summary</div>
+    </div>
+
+    <div class="summary-section">
+      <div class="summary-label">Available payment</div>
+      <div class="summary-amount">
+        412.08 € <span class="arrow">›</span>
+      </div>
+    </div>
+
+    <button class="view-payment-btn" onclick="goToScreen(2)">View payment</button>
+
+    <div class="menu-list">
+      <div class="menu-item">
+        <div class="menu-left">
+          <div class="menu-icon">🛒</div>
+          <div class="menu-text">Affiliate orders</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-left">
+          <div class="menu-icon">ⓘ</div>
+          <div class="menu-text">Affiliate commission rules</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-left">
+          <div class="menu-icon">📄</div>
+          <div class="menu-text">Tax information</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-left">
+          <div class="menu-icon">📊</div>
+          <div class="menu-text">DAC7 Report</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="promo-banner">
+      <div class="promo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+      </div>
+      <div>
+        <div class="promo-title">Promote to earn more</div>
+        <div class="promo-desc">Over 5 million affiliate creators have earned additional commission...</div>
+        <div class="promo-tags">
+          <span class="promo-tag">Popular choice</span>
+          <span class="promo-tag">Recommended</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-text">
+      Payments are managed by Stripe in accordance with the Stripe Connect Account Agreement.
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: Request Payment ===== -->
+  <div class="screen" id="screen2">
+    <div class="nav-header" style="position:relative">
+      <button class="back-btn" onclick="goToScreen(1)">‹</button>
+      <div class="nav-title">Request a payment</div>
+      <a class="add-link">+Add</a>
+    </div>
+
+    <div class="payment-section">
+      <div class="payment-subtitle">Payment amount</div>
+
+      <div class="bank-row">
+        <div class="bank-icon">🏦</div>
+        <div class="bank-info">
+          <span class="bank-name">Bank transfer (••••••••8061)</span>
+          <span class="bank-badge">Primary</span>
+          <span class="bank-currency">EUR ›</span>
+        </div>
+      </div>
+
+      <div class="bank-details">
+        minimum payment amount: 1.50 EUR<br>
+        maximum payment amount<br>
+        Funds should arrive within 3 business days
+      </div>
+
+      <div class="amount-section">
+        <div class="amount-label">Amount</div>
+        <div class="amount-input-row">
+          <input class="amount-input" id="amountInput" type="text" placeholder="0.00" readonly value="">
+          <div class="currency-symbol">
+            <span class="clear" onclick="clearAmount()">✕</span>
+            €
+          </div>
+        </div>
+        <div class="amount-sub">
+          <span id="availableLabel">Available payment</span>
+          <span class="withdraw-all" onclick="fillMax()">Withdraw all</span>
+        </div>
+      </div>
+
+      <div id="breakdownArea" style="display:none;padding-top:8px">
+        <div class="breakdown-row">
+          <span>Estimated upon receipt</span>
+          <span class="val" id="estReceipt">411.59 €</span>
+        </div>
+        <div class="breakdown-row">
+          <span>Service fee ⓘ</span>
+          <span class="val" id="serviceFee">0.49 €</span>
+        </div>
+      </div>
+
+      <button class="request-btn" id="requestBtn" disabled onclick="goToScreen(3)">Request a payment</button>
+    </div>
+
+    <!-- Numpad -->
+    <div class="numpad" id="numpad">
+      <div style="position:relative;text-align:right;padding:4px 16px">
+        <span class="numpad-ok" onclick="closeNumpad()">OK</span>
+      </div>
+      <div class="numpad-row">
+        <button class="numpad-key" onclick="addDigit('1')">1</button>
+        <button class="numpad-key" onclick="addDigit('2')">2<span class="sub">ABC</span></button>
+        <button class="numpad-key" onclick="addDigit('3')">3<span class="sub">DEF</span></button>
+      </div>
+      <div class="numpad-row">
+        <button class="numpad-key" onclick="addDigit('4')">4<span class="sub">GHI</span></button>
+        <button class="numpad-key" onclick="addDigit('5')">5<span class="sub">JKL</span></button>
+        <button class="numpad-key" onclick="addDigit('6')">6<span class="sub">MNO</span></button>
+      </div>
+      <div class="numpad-row">
+        <button class="numpad-key" onclick="addDigit('7')">7<span class="sub">PQRS</span></button>
+        <button class="numpad-key" onclick="addDigit('8')">8<span class="sub">TUV</span></button>
+        <button class="numpad-key" onclick="addDigit('9')">9<span class="sub">WXYZ</span></button>
+      </div>
+      <div class="numpad-row">
+        <button class="numpad-key" onclick="addDigit('.')">.</button>
+        <button class="numpad-key" onclick="addDigit('0')">0</button>
+        <button class="numpad-key" onclick="deleteDigit()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 3: Confirmation ===== -->
+  <div class="screen" id="screen3">
+    <div class="nav-header">
+      <button class="back-btn" onclick="goToScreen(2)">‹</button>
+      <div class="nav-title">Request a payment</div>
+    </div>
+
+    <div class="confirm-section">
+      <div class="confirm-row">
+        <div class="confirm-label">Transfer to</div>
+        <div class="confirm-value">Bank transfer<br>(••••••••8061)</div>
+      </div>
+      <div class="confirm-row">
+        <div class="confirm-label">Payment amount</div>
+        <div class="confirm-value" id="confAmount">412.08 €</div>
+      </div>
+      <div class="confirm-row">
+        <div class="confirm-label">Service fee</div>
+        <div class="confirm-value" id="confFee">0.49 €</div>
+      </div>
+      <div class="confirm-row">
+        <div class="confirm-label">Amount to receive</div>
+        <div class="confirm-value" id="confReceive">411.59 €</div>
+      </div>
+    </div>
+
+    <button class="confirm-btn" onclick="submitPayment()">Request a payment</button>
+  </div>
+
+</div>
+
+<script>
+const MAX = 412.08;
+let currentAmount = '';
+
+function goToScreen(n){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen'+n).classList.add('active');
+  
+  if(n === 2){
+    document.getElementById('numpad').classList.add('active');
+    document.getElementById('amountInput').focus();
+  } else {
+    document.getElementById('numpad').classList.remove('active');
+  }
+
+  if(n === 3){
+    const amt = parseFloat(currentAmount) || 0;
+    const fee = 0.49;
+    const receive = (amt - fee).toFixed(2);
+    document.getElementById('confAmount').textContent = amt.toFixed(2) + ' €';
+    document.getElementById('confFee').textContent = fee.toFixed(2) + ' €';
+    document.getElementById('confReceive').textContent = receive + ' €';
+  }
+}
+
+function addDigit(d){
+  if(d === '.' && currentAmount.includes('.')) return;
+  if(currentAmount.includes('.') && currentAmount.split('.')[1].length >= 2) return;
+  if(currentAmount.length >= 8) return;
+  
+  currentAmount += d;
+  updateAmountDisplay();
+}
+
+function deleteDigit(){
+  currentAmount = currentAmount.slice(0,-1);
+  updateAmountDisplay();
+}
+
+function clearAmount(){
+  currentAmount = '';
+  updateAmountDisplay();
+}
+
+function fillMax(){
+  currentAmount = MAX.toFixed(2);
+  updateAmountDisplay();
+}
+
+function updateAmountDisplay(){
+  document.getElementById('amountInput').value = currentAmount;
+  
+  const amt = parseFloat(currentAmount) || 0;
+  const btn = document.getElementById('requestBtn');
+  const breakdown = document.getElementById('breakdownArea');
+  
+  if(amt >= 1.50 && amt <= MAX){
+    btn.disabled = false;
+    breakdown.style.display = 'block';
+    const fee = 0.49;
+    const receive = (amt - fee).toFixed(2);
+    document.getElementById('estReceipt').textContent = receive + ' €';
+    document.getElementById('serviceFee').textContent = fee.toFixed(2) + ' €';
+  } else {
+    btn.disabled = true;
+    breakdown.style.display = 'none';
+  }
+}
+
+function closeNumpad(){
+  document.getElementById('numpad').classList.remove('active');
+}
+
+function submitPayment(){
+  const btn = document.querySelector('.confirm-btn');
+  btn.textContent = 'Processing...';
+  btn.style.opacity = '0.5';
+  btn.style.pointerEvents = 'none';
+  
+  setTimeout(() => {
+    btn.textContent = '✓ Payment requested';
+    btn.style.background = '#00c853';
+    btn.style.opacity = '1';
+  }, 2000);
+}
+
+// Show numpad when clicking amount input
+document.getElementById('amountInput').addEventListener('click', () => {
+  document.getElementById('numpad').classList.add('active');
+});
+</script>
+</body>
+</html>
